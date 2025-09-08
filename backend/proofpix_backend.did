@@ -1,0 +1,45 @@
+type HashRequest = record {
+  hash : vec nat8;
+  media_type : text;
+};
+
+type SignResponse = record {
+  credential_json : text;
+  signature_hex : text;
+  timestamp_iso : text;
+};
+
+type VerifyResponse = record {
+  valid : bool;
+  signer : text;
+  timestamp_iso : text;
+};
+
+type StatsResponse = record {
+  total_signed : nat64;
+  total_verified : nat64;
+};
+
+type Error = variant {
+  AlreadyExists;
+  InvalidHash;
+  NotFound;
+  InvalidMediaType;
+  SigningFailed;
+};
+
+type Result_SignResponse = variant {
+  Ok : SignResponse;
+  Err : Error;
+};
+
+type Result_VerifyResponse = variant {
+  Ok : VerifyResponse;
+  Err : Error;
+};
+
+service : {
+  sign_asset : (HashRequest) -> (Result_SignResponse);
+  verify_asset : (HashRequest) -> (Result_VerifyResponse) query;
+  get_stats : () -> (StatsResponse) query;
+} 
